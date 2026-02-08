@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SmartCV{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Dashboard</h1>
+    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+        <div class="p-6 bg-white border-b border-gray-200">
+            <h2 class="text-xl font-semibold mb-4">Welcome back, {{ user.username }}!</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <a href="#" class="block p-6 border rounded-lg hover:bg-gray-50">
+                    <h3 class="font-bold text-lg mb-2 text-blue-600">My CVs</h3>
+                    <p class="text-gray-600">View and edit your Curriculum Vitae.</p>
+                </a>
+                <a href="{% url 'cv:create_cv' %}" class="block p-6 border rounded-lg hover:bg-gray-50">
+                    <h3 class="font-bold text-lg mb-2 text-green-600">Create New CV</h3>
+                    <p class="text-gray-600">Start a fresh CV from a template.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

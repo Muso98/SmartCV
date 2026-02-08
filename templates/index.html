@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[60vh] text-center">
+    <h1 class="text-5xl font-extrabold text-gray-900 mb-6">
+        Build Your Academic <span class="text-blue-600">SmartCV</span>
+    </h1>
+    <p class="text-xl text-gray-600 mb-8 max-w-2xl">
+        Create professional, multi-language CVs tailored for PhD students and researchers.
+        Real-time editing with live PDF preview.
+    </p>
+
+    <div class="space-x-4">
+        {% if user.is_authenticated %}
+        <a href="{% url 'cv:editor' 1 %}"
+            class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition shadow-lg">
+            Go to My CV
+        </a>
+        <!-- Note: ID 1 is temporary/demo. In real app we'd list user's CVs. -->
+        {% else %}
+        <a href="/admin/"
+            class="bg-gray-800 text-white px-8 py-3 rounded-lg font-semibold hover:bg-gray-900 transition shadow-lg">
+            Login / Admin
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

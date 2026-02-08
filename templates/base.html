@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartCV{% endblock %}</title>
+
+    <!-- Tailwind CSS (via CDN for speed) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    <!-- SortableJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        .htmx-indicator {
+            opacity: 0;
+            transition: opacity 200ms ease-in;
+        }
+
+        .htmx-request .htmx-indicator {
+            opacity: 1;
+        }
+
+        .htmx-request.htmx-indicator {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 h-screen flex flex-col">
+    <!-- Django CSRF for HTMX -->
+    <script>
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        });
+    </script>
+
+    <nav class="bg-white shadow-sm border-b border-gray-200 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="{% url 'core:index' %}" class="text-xl font-bold text-gray-800">Smart<span
+                    class="text-primary">CV</span></a>
+            <div class="flex items-center space-x-4">
+                {% if user.is_authenticated %}
+                <span class="text-gray-600 hidden sm:inline">Hello, <b>{{ user.username }}</b></span>
+                <a href="{% url 'core:dashboard' %}"
+                    class="text-gray-600 hover:text-blue-600 font-medium transition-colors">Dashboard</a>
+                <form action="{% url 'users:logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="text-red-500 hover:text-red-700 font-medium transition-colors">Logout</button>
+                </form>
+                {% else %}
+                <a href="{% url 'users:login' %}"
+                    class="text-primary hover:text-blue-700 font-medium transition-colors">Login</a>
+                <a href="{% url 'users:signup' %}"
+                    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors shadow-sm text-sm">Sign
+                    Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto p-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-white py-4 mt-auto">
+        <div class="container mx-auto text-center">
+            &copy; 2026 SmartCV Platform
+        </div>
+    </footer>
+</body>
+
+</html>

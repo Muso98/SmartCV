@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>{{ cv.title }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9pt;
+                color: #555;
+            }
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            margin-top: 0;
+            margin-bottom: 0.5em;
+            color: #111;
+        }
+
+        a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 100%;
+        }
+
+        /* Utility classes to mimic some Tailwind basics if needed, 
+           but we'll write custom CSS for PDF usually for better control */
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .text-bold {
+            font-weight: bold;
+        }
+
+        .text-sm {
+            font-size: 9pt;
+        }
+
+        .text-gray {
+            color: #666;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        /* Note: WeasyPrint has good Flexbox support */
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .border-b {
+            border-bottom: 1px solid #ccc;
+        }
+
+            {
+            % block extra_css %
+        }
+
+            {
+            % endblock %
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+
+</html>

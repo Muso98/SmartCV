@@ -1,0 +1,50 @@
+{% extends 'cv/pdf/base_pdf.html' %}
+
+{% block content %}
+<!-- Header -->
+<div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #333; padding-bottom: 1rem;">
+    <h1 style="font-size: 24pt; margin-bottom: 5px;">{{ cv.user.get_full_name|default:cv.user.username }}</h1>
+    <div style="font-size: 10pt; color: #555;">
+        {% if cv.user.email %}{{ cv.user.email }} | {% endif %}
+        {% if cv.user.phone_number %}{{ cv.user.phone_number }}{% endif %}
+    </div>
+</div>
+
+<!-- Experience -->
+{% if cv.experiences.exists %}
+<div class="mb-4">
+    <h2
+        style="font-size: 14pt; border-bottom: 1px solid #999; margin-bottom: 10px; color: #444; text-transform: uppercase;">
+        Experience</h2>
+
+    {% for exp in cv.experiences.all %}
+    <div style="margin-bottom: 15px; page-break-inside: avoid;">
+        <div class="flex justify-between" style="display: flex; justify-content: space-between;">
+            <div>
+                <div class="text-bold" style="font-size: 12pt;">{{ exp.position_uz }}</div>
+                <div style="font-style: italic; color: #444;">{{ exp.company_uz }}</div>
+            </div>
+            <div class="text-sm" style="text-align: right; white-space: nowrap;">
+                {{ exp.start_date|date:"M Y" }} –
+                {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+            </div>
+        </div>
+        <div style="margin-top: 5px; font-size: 10pt; text-align: justify;">
+            {{ exp.description_uz|linebreaksbr }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Education (Placeholder) -->
+<div class="mb-4">
+    <h2
+        style="font-size: 14pt; border-bottom: 1px solid #999; margin-bottom: 10px; color: #444; text-transform: uppercase;">
+        Education</h2>
+    <div style="color: #666; font-style: italic;">
+        (Education section would go here)
+    </div>
+</div>
+
+{% endblock %}

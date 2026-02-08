@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ cv.title }}{% endblock %}
+
+{% block content %}
+<div class="flex h-[calc(100vh-80px)] overflow-hidden" x-data="{ 
+    mobileTab: 'editor',
+    isSaving: false 
+}">
+
+    <!-- Mobile Tabs -->
+    <div class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t flex justify-around p-2 z-50">
+        <button @click="mobileTab = 'editor'" :class="{'text-blue-600': mobileTab==='editor'}"
+            class="flex-1 py-2 font-bold">Editor</button>
+        <button @click="mobileTab = 'preview'" :class="{'text-blue-600': mobileTab==='preview'}"
+            class="flex-1 py-2 font-bold">Preview</button>
+    </div>
+
+    <!-- Left Pane: Editor Form -->
+    <div class="w-full md:w-1/2 lg:w-5/12 overflow-y-auto bg-white border-r border-gray-200 p-6"
+        :class="{'hidden': mobileTab === 'preview', 'block': mobileTab === 'editor'}">
+
+        <header class="mb-6 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">CV Editor</h1>
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'cv:download_pdf' cv.id %}" target="_blank"
+                    class="text-sm bg-gray-800 text-white px-3 py-1.5 rounded hover:bg-gray-700 transition-colors flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download PDF
+                </a>
+                <span class="text-sm text-green-600 font-medium opacity-0 transition-opacity duration-300"
+                    :class="{'opacity-100': isSaving}">
+                    Saving...
+                </span>
+            </div>
+        </header>
+
+        <!-- Personal Info Form (Partial will go here later) -->
+        <section class="mb-8">
+            <h2 class="text-lg font-semibold mb-4 border-b pb-2">Personal Information</h2>
+            <form hx-post="#" hx-trigger="change delay:500ms" hx-swap="none">
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">CV Title</label>
+                        <input type="text" name="title" value="{{ cv.title }}"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 hover:ring-2 hover:ring-blue-200 transition-all p-2 border">
+                    </div>
+                    <!-- Add more personal fields here -->
+                </div>
+            </form>
+        </section>
+
+        <!-- Experience Section -->
+        <section class="mb-8">
+            <h2 class="text-lg font-semibold mb-4 border-b pb-2 flex justify-between items-center">
+                Experience
+                <button hx-get="{% url 'cv:add_experience' cv.id %}" hx-target="#experience-list" hx-swap="beforeend"
+                    class="text-sm bg-blue-50 text-blue-600 px-3 py-1 rounded hover:bg-blue-100 transition-colors">
+                    + Add
+                </button>
+            </h2>
+            <div id="experience-list" class="space-y-4 relative">
+                {% for exp in cv.experiences.all %}
+                {% include 'cv/partials/experience_item.html' with exp=exp %}
+                {% empty %}
+                <p class="text-gray-400 italic text-sm">No experience added yet.</p>
+                {% endfor %}
+            </div>
+
+            <script>
+                // Initialize Sortable for Experience List
+                document.addEventListener('alpine:init', () => {
+                    // Using simple Vanilla JS here inside Alpine init or DOMContentLoaded
+                });
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    var el = document.getElementById('experience-list');
+                    new Sortable(el, {
+                        animation: 150,
+                        ghostClass: 'bg-blue-50',
+                        handle: '.cursor-move', // We need to add handle class to item
+                        onEnd: function (evt) {
+                            var itemEl = evt.item;  // dragged HTMLElement
+
+                            // Get all IDs in new order
+                            var ids = [];
+                            el.querySelectorAll('[id^="exp-item-"]').forEach(function (node) {
+                                var id = node.getAttribute('id').replace('exp-item-', '');
+                                ids.push(id);
+                            });
+
+                            // Send to backend
+                            htmx.ajax('POST', "{% url 'cv:reorder_experience' cv.id %}", {
+                                values: { 'ids': ids },
+                                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                            });
+                        }
+                    });
+                });
+            </script>
+        </section>
+
+    </div>
+
+    <!-- Right Pane: Live Preview -->
+    <div class="w-full md:w-1/2 lg:w-7/12 bg-gray-100 p-8 overflow-y-auto flex justify-center items-start"
+        :class="{'hidden': mobileTab === 'editor', 'block': mobileTab === 'preview'}">
+
+        <div class="bg-white shadow-lg w-full max-w-[210mm] min-h-[297mm] p-[10mm] transform transition-transform duration-200"
+            id="cv-preview" hx-get="{% url 'cv:preview' cv.id %}" hx-trigger="load, updatePreview from:body"
+            hx-swap="innerHTML">
+
+            <!-- Initial content (spinner or placeholder) -->
+            <div class="flex justify-center items-center h-full">
+                <span class="loading">Loading Preview...</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

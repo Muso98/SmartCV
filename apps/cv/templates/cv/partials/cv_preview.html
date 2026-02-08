@@ -1,0 +1,34 @@
+<div id="cv-preview-content">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 border-b-2 border-gray-800 pb-2 inline-block">
+            {{ cv.user.get_full_name|default:cv.user.username }}
+        </h1>
+        <p class="text-gray-600 mt-2">Generated via SmartCV</p>
+    </div>
+
+    <!-- Experience Section -->
+    {% if cv.experiences.exists %}
+    <div class="mb-6">
+        <h3 class="text-xl font-bold text-gray-800 uppercase tracking-wider mb-4 border-b">Experience</h3>
+        {% for exp in cv.experiences.all %} <!-- Uses default ordering (order, -end_date) -->
+        <div class="mb-4">
+            <div class="flex justify-between items-baseline">
+                <h4 class="font-bold text-lg">{{ exp.position_uz }}</h4>
+                <span class="text-sm text-gray-600 font-medium">
+                    {{ exp.start_date|date:"M Y" }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y"
+                    }}{% endif %}
+                </span>
+            </div>
+            <p class="text-md text-gray-700 italic">{{ exp.company_uz }}</p>
+            <p class="text-sm mt-1 text-gray-600 leading-relaxed">{{ exp.description_uz|linebreaksbr }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Education Section (Placeholder) -->
+    <div class="mb-6 opacity-50">
+        <h3 class="text-xl font-bold text-gray-800 uppercase tracking-wider mb-2 border-b">Education</h3>
+        <p class="text-sm">Education details will appear here...</p>
+    </div>
+</div>
